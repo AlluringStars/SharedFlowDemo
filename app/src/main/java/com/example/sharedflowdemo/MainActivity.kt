@@ -54,6 +54,7 @@ fun MainScreen(
     val messages = remember { mutableStateListOf<Int>() } //изменяемый список чисел
     LaunchedEffect(key1 = Unit) {
         sharedFlow.collect { //получает значения, отправляемые в поток
+            println("Collecting $it")
             messages.add(it)
         }
     }
