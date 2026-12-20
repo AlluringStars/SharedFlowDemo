@@ -12,6 +12,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.sharedflowdemo.ui.theme.SharedFlowDemoTheme
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.SharedFlow
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,18 +43,39 @@ fun ScreenSetup(
     modifier: Modifier = Modifier,
     viewModel: DemoViewModel = viewModel()
 ) {
-    MainScreen(modifier)
+    MainScreen(modifier, viewModel.sharedFlow)
 }
 
 @Composable
-fun MainScreen(modifier: Modifier = Modifier) {
-
+fun MainScreen(
+    modifier: Modifier = Modifier,
+    sharedFlow: SharedFlow<Int>
+) {
+    val messages = remember { mutableStateListOf<Int>() } //изменяемый список чисел
+    LaunchedEffect(key1 = Unit) {
+        sharedFlow.collect { //получает значения, отправляемые в поток
+            messages.add(it)
+        }
+    }
+    LazyColumn(modifier = modifier) {
+        items(messages) {
+            Text(
+                text = "Collected Value = $it",
+                style = MaterialTheme.typography.headlineLarge,
+                modifier = Modifier.padding(5.dp)
+            )
+        }
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
     SharedFlowDemoTheme {
-        MainScreen()
+        val viewModel: DemoViewModel = viewModel()
+
+        MainScreen(
+            sharedFlow = viewModel.sharedFlow
+        )
     }
 }
